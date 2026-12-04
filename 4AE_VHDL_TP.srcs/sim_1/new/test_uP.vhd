@@ -65,5 +65,6 @@ begin
         uP_CLK <= not(uP_CLK);
         wait for Clock_period/2;
     end process;
+    uP_RST <= '0', '1' after 15 ns ;
 
 end Behavioral;

@@ -1,7 +1,7 @@
 
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
-use IEEE.std_logic_arith.all;
+use IEEE.NUMERIC_STD.ALL;
 use IEEE.std_logic_unsigned.all;
 
 
@@ -77,8 +77,7 @@ signal OP_MEMRE : std_logic_vector(7 downto 0);
 
 signal C_LIDI : std_logic_vector(7 downto 0);
 signal C_DIEX : std_logic_vector(7 downto 0); 
-signal C_EXMEM : std_logic_vector(7 downto 0); 
-signal C_MEMRE : std_logic_vector(7 downto 0);
+
 
 signal IP : std_logic_vector(7 downto 0);
 signal instruction : std_logic_vector(31 downto 0);
@@ -90,6 +89,7 @@ signal sig_S : unsigned (7 downto 0);
 signal  sig_Ctrl_Alu : std_logic_vector (2 downto 0);
 signal sig_RW : STD_LOGIC;
 signal sig_data_out : STD_LOGIC_VECTOR(7 downto 0);
+signal sig_Adr :  STD_LOGIC_VECTOR(7 downto 0);
 
 begin
 
@@ -127,7 +127,7 @@ mem_data : memoire_donnees
         CLK => up_CLK,
         RST => up_RST,
         RW  => sig_RW,
-        ADR => B_EXMEM,
+        ADR => sig_Adr,
         DATA_IN => B_EXMEM,
         DATA_OUT => sig_data_out
     );
@@ -139,13 +139,7 @@ mem_data : memoire_donnees
     
     --ATTENTIONNNN FAILLE SECU MATERIELLE SI OPCODE INCONNU ON ECRIT DANS UN REGISTE 
     sig_W <= '0' when (OP_MEMRE = x"08") else '1';
-    
-    
-    
-   
-    
-   
-    
+     
     
     
     process(uP_CLK)
@@ -156,14 +150,20 @@ mem_data : memoire_donnees
             IP <= X"00" ;
             --tout remettre à 0
          
-        else  
-         
-            IP <= IP+ 1;
-            A_LIDI <= instruction (23 downto 16);
+        else
+          
+--            Nos problèmes : ALU ADD marche pas, LOAD et STORE marchent bizarrement (marchent pas),
+--            LOAD @ censé être à 0 on récupère 3 et le contenu à l@ passe à UU
+--            CDIEX et BDIEX passent parfois en undefined (Banc de registres pb sortie?)
+--            Premier tic d'horloge compte double et QA et QB sortent en undefined pour les NOP
+            
+            
+       
+           
             OP_LIDI<= instruction(31 downto 24);
+            A_LIDI <= instruction (23 downto 16);
             B_LIDI <=instruction ( 15 downto 8);
             C_LIDI <=instruction (7 downto 0);
-            
             
 
             A_DIEX <= A_LIDI;
@@ -172,17 +172,20 @@ mem_data : memoire_donnees
             
             --MUX étage 2 (COP)
             case(OP_LIDI) is
-            when x"05" =>
-                B_DIEX <= sig_QA;
-            when others =>
+            when x"06" =>
                 B_DIEX <= B_LIDI;
+            when others =>
+                B_DIEX <= sig_QA;
             end case; 
             
              --Mux étage 3 (question 3), en gros si on se sert de l'alu on recupere S
              -- On met tout les unsigned en std_logic_vector?
-            B_EXMEM <= std_logic_vector(sig_S) when (OP_DIEX = x"01" or OP_DIEX = x"02" or OP_DIEX = x"03"
-            or OP_DIEX = x"14" or OP_DIEX = x"15" or OP_DIEX = x"16" or OP_DIEX = x"17")
-            else B_DIEX;
+            if (OP_DIEX = x"01" or OP_DIEX = x"02" or OP_DIEX = x"03"
+                or OP_DIEX = x"14" or OP_DIEX = x"15" or OP_DIEX = x"16" or OP_DIEX = x"17") then
+                    B_EXMEM <= std_logic_vector(sig_S);
+            else 
+                B_EXMEM <= B_DIEX;
+            end if;
             
             --Mux étage 4 (LOAD)
             case (OP_EXMEM) is
@@ -191,11 +194,18 @@ mem_data : memoire_donnees
             when others =>
                 B_MEMRE <= B_EXMEM;
             end case;
+            
+            --Mux étage 4 (Write)
+            case(OP_EXMEM) is
+            when x"08" =>
+                sig_Adr <= A_EXMEM;
+            when others =>
+                sig_Adr <= B_EXMEM;
+            end case;
 
             
---            C_DIEX <= C_LIDI;
---            C_EXMEM <= C_DIEX;
---            C_MEMRE <= C_EXMEM; 
+            C_DIEX <= sig_QB;
+         
             
             OP_DIEX <= OP_LIDI;
             OP_EXMEM <= OP_DIEX;
@@ -217,21 +227,24 @@ mem_data : memoire_donnees
             when x"17" =>
                 sig_Ctrl_ALU <= "110" ;
             when others =>
-                null;
+                null; --
              end case;
               
-            --LC étage 4 (LOAD)
+            --LC étage 4 (LOAD+STORE)
             case(OP_EXMEM) is
             when x"07" =>
                 sig_RW <= '0';
+            when x"08" =>
+                sig_RW <= '1';
             when others =>
-                null;
+                sig_RW <= '0'; --ça semble logique pour Gab
             end case;
             
             
-   
-        end if; 
-    end if ;
+        IP <= IP + x"01";
+        end if;  -- RST
+        
+    end if ; -- CLK
         
     end process; 
 

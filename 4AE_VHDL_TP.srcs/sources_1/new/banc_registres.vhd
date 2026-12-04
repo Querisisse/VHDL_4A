@@ -21,6 +21,7 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
+use IEEE.std_logic_unsigned.all;
 
 entity banc_registres is
     Port (
@@ -52,7 +53,7 @@ architecture Behavioral of banc_registres is
     type reg_array is array (0 to 15)
         of STD_LOGIC_VECTOR(7 downto 0);
 
-    signal REG : reg_array := (others => (others => '0'));
+    signal REG : reg_array ;
 
 begin
 
