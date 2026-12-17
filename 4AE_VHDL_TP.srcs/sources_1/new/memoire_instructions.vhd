@@ -29,7 +29,7 @@ architecture Behavioral of memoire_instructions is
         x"00000000",
         x"00000000",
         x"00000000",
-        x"01040102", --ADD R4 R1 R2
+        x"01040102", --ADD R4 <= R1 R2
         x"00000000",
         x"00000000",
         x"00000000",
@@ -61,7 +61,7 @@ architecture Behavioral of memoire_instructions is
         x"00000000",
         x"00000000",
         x"00000000",
-        x"07012400", --LOAD R1 @24
+        x"07050300", --LOAD R10 @3
         others => x"00000000"
     );
 

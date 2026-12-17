@@ -187,7 +187,7 @@ mem_data : memoire_donnees
             
             --MUX étage 2 (COP)
             case(OP_LIDI) is
-            when x"06" =>
+            when x"06" | x"07" =>
                 B_DIEX <= B_LIDI;
             when others =>
                 B_DIEX <= sig_QA;

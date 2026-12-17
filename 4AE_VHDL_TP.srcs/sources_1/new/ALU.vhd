@@ -35,7 +35,7 @@ begin
 
               when "011" =>
             S_res <= UNSIGNED(x"00"&STD_LOGIC_VECTOR(A) or x"00"&STD_LOGIC_VECTOR(B));
-      when "100" =>
+      when "100" => 
             S_res <= UNSIGNED(x"00"&STD_LOGIC_VECTOR(A) and x"00"&STD_LOGIC_VECTOR(B));
       when "101" =>
             S_res <= UNSIGNED(x"00"&STD_LOGIC_VECTOR(A) xor x"00"&STD_LOGIC_VECTOR(B));
