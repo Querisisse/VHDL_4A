@@ -137,10 +137,9 @@ mem_data : memoire_donnees
     uP_QA <= sig_QA;
     uP_QB <= sig_QB ;
     
-    --ATTENTIONNNN FAILLE SECU MATERIELLE SI OPCODE INCONNU ON ECRIT DANS UN REGISTE 
-    sig_W <= '0' when (OP_MEMRE = x"08") else '1';
+    sig_W <= '1' when (OP_MEMRE = x"01" or OP_MEMRE = x"02" or OP_MEMRE = x"03" or OP_MEMRE = x"14" or OP_MEMRE = x"15" or 
+    OP_MEMRE = x"16" or OP_MEMRE = x"17" or OP_MEMRE = x"05" or OP_MEMRE = x"06" or OP_MEMRE = x"07") else '0';
      
-    
     
     process(uP_CLK)
     begin 
@@ -148,7 +147,23 @@ mem_data : memoire_donnees
         
         if uP_RST ='0' then 
             IP <= X"00" ;
-            --tout remettre à 0
+            A_LIDI <= x"00";
+            A_DIEX <= x"00";
+            A_EXMEM <= x"00";
+            A_MEMRE <= x"00";
+            
+            B_LIDI <= x"00";
+            B_DIEX <= x"00";
+            B_EXMEM <= x"00";
+            B_MEMRE <= x"00";
+            
+            C_LIDI <= x"00";
+            C_DIEX <= x"00";
+            
+            OP_LIDI <= x"00";
+            OP_DIEX <= x"00";
+            OP_EXMEM <= x"00";
+            OP_MEMRE <= x"00";
          
         else
           
@@ -195,14 +210,7 @@ mem_data : memoire_donnees
                 B_MEMRE <= B_EXMEM;
             end case;
             
-            --Mux étage 4 (Write)
-            case(OP_EXMEM) is
-            when x"08" =>
-                sig_Adr <= A_EXMEM;
-            when others =>
-                sig_Adr <= B_EXMEM;
-            end case;
-
+            
             
             C_DIEX <= sig_QB;
          
@@ -210,8 +218,21 @@ mem_data : memoire_donnees
             OP_DIEX <= OP_LIDI;
             OP_EXMEM <= OP_DIEX;
             OP_MEMRE <= OP_EXMEM; 
-             --Le LC de l'étage 3 (question 3)
-            case(OP_DIEX) is
+              
+            
+         
+            
+            
+        IP <= IP + x"01";
+        end if;  -- RST
+        
+    end if ; -- CLK
+    
+    end process; 
+    
+    process(OP_DIEX)
+    begin
+         case(OP_DIEX) is
             when x"01" =>
                 sig_Ctrl_ALU <= "000" ;
             when x"02" =>
@@ -227,26 +248,30 @@ mem_data : memoire_donnees
             when x"17" =>
                 sig_Ctrl_ALU <= "110" ;
             when others =>
-                null; --
-             end case;
-              
-            --LC étage 4 (LOAD+STORE)
-            case(OP_EXMEM) is
-            when x"07" =>
-                sig_RW <= '0';
-            when x"08" =>
-                sig_RW <= '1';
-            when others =>
-                sig_RW <= '0'; --ça semble logique pour Gab
-            end case;
-            
-            
-        IP <= IP + x"01";
-        end if;  -- RST
-        
-    end if ; -- CLK
-        
-    end process; 
-
-
+                sig_Ctrl_ALU <= "111" ; 
+         end case;
+    end process;
+    
+    --Mux étage 4 (Write)
+    process(OP_EXMEM, A_EXMEM, B_EXMEM)
+    begin
+        if OP_EXMEM = x"08" then -- STORE : adresse dans A_EXMEM
+            sig_Adr <= A_EXMEM;
+        else
+            sig_Adr <= B_EXMEM;
+        end if;
+    end process;
+    
+    --LC étage 4 (LOAD+STORE)
+    process(OP_EXMEM, uP_RST)
+    begin
+        if uP_RST = '0' then
+            sig_RW <= '1';
+        elsif OP_EXMEM = x"08" then
+            sig_RW <= '0'; -- Écriture en mémoire uniquement pour STORE
+        else
+            sig_RW <= '1'; -- Lecture mémoire (utile notamment pour LOAD x"07")
+        end if;
+    end process;
+    
 end Behavioral;

@@ -17,7 +17,7 @@ architecture Behavioral of memoire_instructions is
 
     -- Initialisation du programme dans la mémoire
     signal memoire : memoire_type := (
-        x"06010300", --AFC R1 3,
+        x"06010900", --AFC R1 9,
         x"00000000",
         x"00000000",
         x"00000000",
@@ -37,11 +37,31 @@ architecture Behavioral of memoire_instructions is
         x"00000000",
         x"00000000",
         x"00000000",
-        x"08000100", --STORE @0 R1
+        x"03060201", --SUB R6 <= R2 R1
         x"00000000",
         x"00000000",
         x"00000000",
-        x"07062400", --LOAD R6 @0
+        x"14040201", --AND R4 <= R2 R1
+        x"00000000",
+        x"00000000",
+        x"00000000",
+        x"15070201", --OR R7 <= R2 R1
+        x"00000000",
+        x"00000000",
+        x"00000000",
+        x"05080200", --Copy R8 <= R2
+        x"00000000",
+        x"00000000",
+        x"00000000",
+        x"16090201", --XOR R9 <= R2 R1
+        x"00000000",
+        x"00000000",
+        x"00000000",
+        x"08030100", --STORE @3 R1
+        x"00000000",
+        x"00000000",
+        x"00000000",
+        x"07012400", --LOAD R1 @24
         others => x"00000000"
     );
 

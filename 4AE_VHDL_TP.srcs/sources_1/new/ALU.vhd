@@ -40,9 +40,9 @@ begin
       when "101" =>
             S_res <= UNSIGNED(x"00"&STD_LOGIC_VECTOR(A) xor x"00"&STD_LOGIC_VECTOR(B));
       when "110" =>
-            S_res <= UNSIGNED(not x"00"&STD_LOGIC_VECTOR(A));
+            S_res <= UNSIGNED(not (x"00"&STD_LOGIC_VECTOR(A)));
       when others =>
-            null;
+            S_res <= (others=>'0');
     end case;
 
       end process;
