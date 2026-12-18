@@ -61,7 +61,7 @@ architecture Behavioral of memoire_instructions is
         x"00000000",
         x"00000000",
         x"00000000",
-        x"07050300", --LOAD R10 @3
+        x"070C0300", --LOAD R0 @3
         others => x"00000000"
     );
 
