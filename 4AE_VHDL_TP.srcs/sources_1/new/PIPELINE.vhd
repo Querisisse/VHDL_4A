@@ -202,6 +202,7 @@ mem_data : memoire_donnees
                 B_EXMEM <= B_DIEX;
             end if;
             
+            --chat dit d'utliser OP_MEMRE au lieu de OP_EXMEM
             --Mux étage 4 (LOAD)
             case (OP_EXMEM) is
             when x"07" =>
@@ -209,9 +210,7 @@ mem_data : memoire_donnees
             when others =>
                 B_MEMRE <= B_EXMEM;
             end case;
-            
-            
-            
+                       
             C_DIEX <= sig_QB;
          
             

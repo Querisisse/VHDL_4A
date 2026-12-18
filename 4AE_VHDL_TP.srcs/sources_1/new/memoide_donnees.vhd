@@ -35,14 +35,15 @@ begin
                 -- Ecriture dans la mémoire
                 memoire(to_integer(unsigned(ADR))) <= DATA_IN;
 
-            elsif RW = '1' then
-                -- Lecture de la mémoire
-                DATA_OUT <= memoire(to_integer(unsigned(ADR)));
+           
 
             end if;
 
         end if;
     end process;
+    -- on sort la lecture du process pour que LOAD marche
+    DATA_OUT <= memoire(to_integer(unsigned(ADR))) when RW = '1'
+                else (others => '0');
 
 end Behavioral;
 
